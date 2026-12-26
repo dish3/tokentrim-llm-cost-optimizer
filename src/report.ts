@@ -13,5 +13,8 @@ export async function loadReport(id: string) {
   if (!validLines) return null;
   const items = validLines.map((line) => ({ line, result: analyseLine(line, CATALOG) }));
   const saving = items.reduce((s, i) => s + i.result.spend - i.result.optimisedSpend, 0);
-  return { items, saving };
+  const unverifiedCacheExtra = items.reduce((s, i) => s + i.result.unverifiedCacheExtra, 0);
+  const unverifiedBatchExtra = items.reduce((s, i) => s + i.result.unverifiedBatchExtra, 0);
+  const hasUnverifiedPricing = items.some((i) => i.result.hasUnverifiedPricing);
+  return { items, saving, unverifiedCacheExtra, unverifiedBatchExtra, hasUnverifiedPricing };
 }

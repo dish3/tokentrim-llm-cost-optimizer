@@ -23,16 +23,28 @@ export default async function Report({ params }: Props) {
   return (
     <main>
       <div className="brand">TokenTrim</div>
-      <h1>This workload could save</h1>
+      <h1>{report.hasUnverifiedPricing ? "Estimated workload savings" : "This workload could save"}</h1>
       <div className="big">{money(report.saving * 12)}</div>
-      <p className="lead">a year, or {money(report.saving)} a month. Estimates from list prices.</p>
+      <p className="lead">
+        a year, or {money(report.saving)} a month ({report.hasUnverifiedPricing ? "includes unverified third-party pricing" : "verified provider list prices"}).
+      </p>
+      {report.unverifiedCacheExtra > 0 && (
+        <p className="panel">
+          <strong>Additional unverified cache estimate:</strong> +{money(report.unverifiedCacheExtra)} a month (+{money(report.unverifiedCacheExtra * 12)} a year) if unverified cache rates apply. Excluded from the headline figure above.
+        </p>
+      )}
+      {report.unverifiedBatchExtra > 0 && (
+        <p className="panel">
+          <strong>Additional unverified batch estimate:</strong> +{money(report.unverifiedBatchExtra)} a month (+{money(report.unverifiedBatchExtra * 12)} a year) if unverified Mistral/Groq batch discounts apply. Excluded from the headline figure above.
+        </p>
+      )}
       {report.items.map(({ line, result }, i) => (
         <div className="panel" key={i}>
           <h2>{line.modelId} to {result.model.id}</h2>
           <div className="row"><span>Requests per month</span><span>{line.requests.toLocaleString("en-US")}</span></div>
           <div className="row"><span>Tokens in / out</span><span>{line.inputTokens} / {line.outputTokens}</span></div>
           <div className="row"><span>Spend now</span><s>{money(result.spend)}</s></div>
-          <div className="row"><span>Optimised</span><strong>{money(result.optimisedSpend)}</strong></div>
+          <div className="row"><span>{result.hasUnverifiedPricing ? "Estimated optimised" : "Optimised"}</span><strong>{money(result.optimisedSpend)}</strong></div>
         </div>
       ))}
       <a href="/">Check your own workload</a>

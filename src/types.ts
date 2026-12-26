@@ -6,6 +6,13 @@ export type Tier = 1 | 2 | 3; // 3 = frontier
 
 export type PriceSource = "official" | "third-party-unverified";
 
+export interface PriceVerification {
+  basePricesVerified: boolean;
+  cacheReadVerified: boolean;
+  cacheWriteVerified: boolean;
+  batchDiscountVerified: boolean;
+}
+
 /** Prices are USD per 1M tokens. */
 export interface Model {
   id: string;
@@ -15,6 +22,7 @@ export interface Model {
   cacheWrite?: number; // defaults to the input price
   batchDiscount?: number; // 0.5 means 50% off
   priceSource?: PriceSource;
+  verification?: PriceVerification;
   batchDiscountVerified?: boolean;
   tiers: Record<Task, Tier>;
 }

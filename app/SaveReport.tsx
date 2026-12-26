@@ -5,19 +5,28 @@ import type { Line } from "../src/types";
 export function SaveReport({ lines, title, offerCall }: { title: string; offerCall: boolean; lines: (Line & { inferred?: string[] })[] }) {
   const [status, setStatus] = useState("");
   const [url, setUrl] = useState("");
+  const [saving, setSaving] = useState(false);
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (saving) return;
     const contact = Object.fromEntries([...new FormData(e.currentTarget)].filter(([, v]) => v));
+    setSaving(true);
     setStatus("Saving…");
-    const res = await fetch("/api/report", { method: "POST",
-      body: JSON.stringify({ contact, lines: lines.map((l) => ({ ...l, inferred: l.inferred ?? [] })) }) }).catch(() => null);
-    const data = await res?.json().catch(() => null);
-    if (!res?.ok || !data) {
-      return setStatus(typeof data?.error === "string" ? data.error : "Could not save. Please try again later.");
+    try {
+      const res = await fetch("/api/report", {
+        method: "POST",
+        body: JSON.stringify({ contact, lines: lines.map((l) => ({ ...l, inferred: l.inferred ?? [] })) }),
+      }).catch(() => null);
+      const data = await res?.json().catch(() => null);
+      if (!res?.ok || !data) {
+        return setStatus(typeof data?.error === "string" ? data.error : "Could not save. Please try again later.");
+      }
+      setUrl(data.url);
+      setStatus(data.emailed ? "Saved and emailed." : "Saved. Email was not sent.");
+    } finally {
+      setSaving(false);
     }
-    setUrl(data.url);
-    setStatus(data.emailed ? "Saved and emailed." : "Saved. Email was not sent.");
   }
 
   return (
@@ -30,7 +39,7 @@ export function SaveReport({ lines, title, offerCall }: { title: string; offerCa
         <select id="report-spend-band" name="spend_band" autoComplete="off"><option value="">Choose</option><option>Under $100</option><option>$100 to $1,000</option><option>Over $1,000</option></select>
       </label>
       {offerCall && <label htmlFor="report-wants-call"><input id="report-wants-call" type="checkbox" name="wants_call" style={{ display: "inline", width: "auto", marginRight: 8 }} />I want a call with Meterline about these savings</label>}
-      <button type="submit">Save and get link</button>
+      <button type="submit" disabled={saving}>{saving ? "Saving…" : "Save and get link"}</button>
       <p aria-live="polite">{status} {url && <a href={url}>Open public report</a>}</p>
     </form>
   );

@@ -1,0 +1,35 @@
+warning: in the working copy of 'ARCHITECTURE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PRICING_SOURCES.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'TESTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/SaveReport.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/api/intake/route.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/api/report/route.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/r/[id]/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/catalog.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/db.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/engine.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/report.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'supabase/schema.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/catalog.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/engine.test.ts', LF will be replaced by CRLF the next time Git touches it
+ ARCHITECTURE.md         |  28 [32m++++[m[31m---[m
+ PRICING_SOURCES.md      |  23 [32m+++[m[31m---[m
+ README.md               | Bin [31m1452[m -> [32m2257[m bytes
+ TESTS.md                |  27 [32m++++[m[31m---[m
+ app/SaveReport.tsx      |  25 [32m++++[m[31m--[m
+ app/api/intake/route.ts | 115 [32m+++++++++++++++++++++[m[31m-----[m
+ app/api/report/route.ts |  43 [32m+++++++[m[31m---[m
+ app/page.tsx            | 100 [32m++++++++++++++++++[m[31m-----[m
+ app/r/[id]/page.tsx     |  18 [32m++++[m[31m-[m
+ src/catalog.ts          | 104 [32m+++++++++++++++++[m[31m-------[m
+ src/db.ts               |  17 [32m+++[m[31m-[m
+ src/engine.ts           |  62 [32m+++++++++++[m[31m---[m
+ src/report.ts           |   5 [32m+[m[31m-[m
+ src/types.ts            |   8 [32m++[m
+ supabase/schema.sql     |  47 [32m+++++++++[m[31m--[m
+ tests/catalog.test.ts   |  51 [32m+++++++++[m[31m---[m
+ tests/engine.test.ts    | 210 [32m++++++++++++++++++++++++++++++++++++++++++++++++[m
+ 17 files changed, 729 insertions(+), 154 deletions(-)

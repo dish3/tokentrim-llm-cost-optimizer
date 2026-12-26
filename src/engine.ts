@@ -7,6 +7,20 @@ export const ASSUMPTIONS = {
 };
 
 type Mix = { model: Model; share: number }[];
+type CacheMode = "none" | "verified" | "all";
+type BatchMode = "none" | "verified" | "all";
+
+export const isBasePriceVerified = (model: Model): boolean =>
+  model.verification ? model.verification.basePricesVerified : model.priceSource !== "third-party-unverified";
+
+export const isCacheReadVerified = (model: Model): boolean =>
+  model.verification ? model.verification.cacheReadVerified : model.priceSource !== "third-party-unverified";
+
+export const isCacheWriteVerified = (model: Model): boolean =>
+  model.verification ? model.verification.cacheWriteVerified : model.priceSource !== "third-party-unverified";
+
+export const isBatchDiscountVerified = (model: Model): boolean =>
+  model.verification ? model.verification.batchDiscountVerified : model.batchDiscountVerified !== false;
 
 function assertValidLine(line: Line) {
   if (
@@ -27,27 +41,38 @@ function assertValidLine(line: Line) {
   }
 }
 
-function cost(line: Line, mix: Mix, caching: boolean, batch: boolean): number {
+function cost(line: Line, mix: Mix, cacheMode: CacheMode, batchMode: BatchMode): number {
   return mix.reduce((sum, { model, share }) => {
     let inputPrice = model.input;
-    if (caching && model.cacheRead !== undefined) {
+    const allowCache =
+      model.cacheRead !== undefined &&
+      (cacheMode === "all" || (cacheMode === "verified" && isCacheReadVerified(model)));
+    if (allowCache && model.cacheRead !== undefined) {
       const hit = ASSUMPTIONS.cacheHitRate;
-      const prefixPrice = hit * model.cacheRead + (1 - hit) * (model.cacheWrite ?? model.input);
+      const writePrice =
+        model.cacheWrite !== undefined &&
+        (cacheMode === "all" || isCacheWriteVerified(model) || model.cacheWrite >= model.input)
+          ? model.cacheWrite
+          : model.input;
+      const prefixPrice = hit * model.cacheRead + (1 - hit) * writePrice;
       const blended = (1 - line.prefixShare) * model.input + line.prefixShare * prefixPrice;
       inputPrice = Math.max(0, Math.min(model.input, blended));
     }
     const sync = (line.requests * (line.inputTokens * inputPrice + line.outputTokens * model.output)) / 1e6;
     const discount = Math.min(1, Math.max(0, model.batchDiscount ?? 0));
-    const factor = batch ? 1 - line.batchShare * discount : 1;
+    const applyBatch =
+      batchMode === "all" || (batchMode === "verified" && isBatchDiscountVerified(model));
+    const factor = applyBatch ? 1 - line.batchShare * discount : 1;
     return sum + share * sync * factor;
   }, 0);
 }
 
 const solo = (model: Model): Mix => [{ model, share: 1 }];
-const list = (line: Line, model: Model) => cost(line, solo(model), false, false);
-const optimised = (line: Line, mix: Mix) => cost(line, mix, true, true);
+const list = (line: Line, model: Model) => cost(line, solo(model), "none", "none");
+const optimised = (line: Line, mix: Mix) => cost(line, mix, "verified", "verified");
 
-/** Levers apply in order: downgrade, routing, caching, batch. Each is measured on what is left. */
+/** Levers apply in order: downgrade, routing, caching, batch. Each is measured on what is left.
+ * Unverified cache and batch discounts are excluded from primary optimisedSpend/levers and reported separately. */
 export function analyseLine(line: Line, catalog: Model[]) {
   assertValidLine(line);
   const current = catalog.find((m) => m.id === line.modelId);
@@ -57,6 +82,10 @@ export function analyseLine(line: Line, catalog: Model[]) {
     return {
       spend: 0,
       optimisedSpend: 0,
+      estimatedOptimisedSpend: 0,
+      unverifiedCacheExtra: 0,
+      unverifiedBatchExtra: 0,
+      hasUnverifiedPricing: !isBasePriceVerified(current),
       model: current,
       routedTo: undefined,
       topOptions: [current],
@@ -90,13 +119,26 @@ export function analyseLine(line: Line, catalog: Model[]) {
   }
 
   const afterDowngrade = list(line, chosen);
-  const afterRouting = cost(line, mix, false, false);
-  const afterCaching = cost(line, mix, true, false);
-  const final = cost(line, mix, true, true);
+  const afterRouting = cost(line, mix, "none", "none");
+  const afterCaching = cost(line, mix, "verified", "none");
+  const final = cost(line, mix, "verified", "verified");
+
+  const withUnverifiedCache = cost(line, mix, "all", "verified");
+  const estimatedFinal = cost(line, mix, "all", "all");
+  const unverifiedCacheExtra = Math.max(0, final - withUnverifiedCache);
+  const unverifiedBatchExtra = Math.max(0, withUnverifiedCache - estimatedFinal);
+  const hasUnverifiedPricing =
+    !isBasePriceVerified(current) ||
+    !isBasePriceVerified(chosen) ||
+    (small !== undefined && !isBasePriceVerified(small));
 
   return {
     spend,
     optimisedSpend: final,
+    estimatedOptimisedSpend: estimatedFinal,
+    unverifiedCacheExtra,
+    unverifiedBatchExtra,
+    hasUnverifiedPricing,
     model: chosen,
     routedTo: small,
     topOptions: options.slice(0, 3),
