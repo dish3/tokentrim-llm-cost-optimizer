@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { isDbConfigured } from "../../../src/db";
 import { loadReport } from "../../../src/report";
 
 type Props = { params: Promise<{ id: string }> };
 export const metadata: Metadata = { title: "LLM savings report", twitter: { card: "summary_large_image" } };
 
 export default async function Report({ params }: Props) {
+  if (!isDbConfigured()) {
+    return (
+      <main>
+        <div className="brand">TokenTrim</div>
+        <h1>Saved reports are unavailable</h1>
+        <p className="panel">Database storage is not configured on this server.</p>
+        <a href="/">Check your own workload</a>
+      </main>
+    );
+  }
   const report = await loadReport((await params).id);
   if (!report) notFound();
   const money = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;

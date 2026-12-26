@@ -1,4 +1,8 @@
 /** Server only: uses the service role key. */
+export function isDbConfigured(): boolean {
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
 export async function db<T>(path: string, body?: unknown): Promise<T> {
   const { SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: key } = process.env;
   if (!url || !key) throw new Error("Database not configured");

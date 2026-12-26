@@ -5,15 +5,17 @@ const share = z.number().min(0).max(1);
 export const intakeSchema = z.object({
   lines: z.array(z.object({
     modelId: z.string().min(1),
-    requests: z.number().int().positive(),
-    inputTokens: z.number().int().positive(),
-    outputTokens: z.number().int().positive(),
+    requests: z.number().positive(),
+    inputTokens: z.number().nonnegative(),
+    outputTokens: z.number().nonnegative(),
     task: z.enum(TASKS),
     quality: z.enum(QUALITIES),
     prefixShare: share,
     batchShare: share,
     inferred: z.array(z.string()),
-  }).strict()).min(1).max(10),
+  }).strict().refine((l) => l.inputTokens + l.outputTokens > 0, {
+    message: "At least one of inputTokens or outputTokens must be greater than 0",
+  })).min(1).max(10),
 });
 
 /** Returns null on any bad output, so the UI can fall back to the manual form. */

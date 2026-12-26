@@ -1,19 +1,27 @@
 import { CATALOG } from "../../../src/catalog";
-import { allow } from "../../../src/db";
+import { allow, isDbConfigured } from "../../../src/db";
 import { parseIntake } from "../../../src/intake";
 import { QUALITIES, TASKS } from "../../../src/types";
 
-const fail = (status: number) => Response.json({ error: "intake unavailable" }, { status });
+const fail = (status: number, error = "intake unavailable") => Response.json({ error }, { status });
 
 export async function POST(req: Request) {
-  // Durable daily limits. If the database is down, fail closed.
-  if (!(await allow(req, "intake", 5, 100).catch(() => false))) return fail(429);
-
   const { GEMINI_API_KEY: key, GEMINI_MODEL: model } = process.env;
-  if (!key || !model) return fail(503);
+  if (!key || !model) {
+    return fail(503, "AI intake is not configured on the server. Please fill in the form below.");
+  }
+  if (!isDbConfigured()) {
+    return fail(503, "AI intake rate limiting is not configured on the server. Please fill in the form below.");
+  }
+
+  // Durable daily limits. If the database is down, fail closed.
+  if (!(await allow(req, "intake", 5, 100).catch(() => false))) {
+    return fail(429, "AI intake limit reached or temporarily unavailable. Please fill in the form below.");
+  }
+
   try {
     const { text } = await req.json();
-    if (typeof text !== "string" || text.length > 1000) return fail(400);
+    if (typeof text !== "string" || text.length > 1000) return fail(400, "Please provide a description under 1,000 characters.");
     const system = `Turn the description into JSON {"lines":[{modelId,requests,inputTokens,outputTokens,task,quality,prefixShare,batchShare,inferred}]}.
 modelId: one of ${CATALOG.map((m) => m.id)}. task: one of ${TASKS}. quality: one of ${QUALITIES}.
 requests are per month. Shares are 0 to 1. Estimate missing values and list their field names in inferred.`;

@@ -2,6 +2,7 @@ import { CATALOG } from "./catalog";
 import { QUALITIES, TASKS, type Line, type Model, type Quality, type Task } from "./types";
 
 export const STORAGE_KEY = "lines";
+export const STORAGE_VERSION = 2;
 
 export type SavedLine = Line & { inferred?: string[] };
 
@@ -98,24 +99,33 @@ export interface StorageLike {
   setItem(key: string, value: string): void;
 }
 
-/** Loads persisted workloads safely without throwing on storage or JSON errors. */
+/** Loads versioned persisted workloads safely, ignoring stale unversioned or malformed data. */
 export function loadSavedLines(storage: StorageLike | undefined, catalog: Model[] = CATALOG): SavedLine[] | null {
   if (!storage) return null;
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return sanitizeSavedLines(JSON.parse(raw), catalog);
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      Array.isArray(parsed) ||
+      (parsed as { version?: unknown }).version !== STORAGE_VERSION
+    ) {
+      return null;
+    }
+    return sanitizeSavedLines((parsed as { lines?: unknown }).lines, catalog);
   } catch {
     // ignore unreadable saved data
     return null;
   }
 }
 
-/** Persists workloads safely without throwing on quota or restricted-storage errors. */
+/** Persists versioned workloads safely without throwing on quota or restricted-storage errors. */
 export function saveLines(storage: StorageLike | undefined, lines: SavedLine[]): void {
   if (!storage) return;
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(lines));
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, lines }));
   } catch {
     // ignore storage write failures
   }

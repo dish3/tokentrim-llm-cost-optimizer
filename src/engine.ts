@@ -77,7 +77,7 @@ export function analyseLine(line: Line, catalog: Model[]) {
   let small: Model | undefined;
   if (line.quality === "good") {
     small = catalog
-      .filter((m) => list(line, m) < list(line, chosen))
+      .filter((m) => m.tiers[line.task] >= minTier && list(line, m) < list(line, chosen))
       .sort((a, b) => optimised(line, solo(a)) - optimised(line, solo(b)))[0];
     if (small) {
       const routed: Mix = [
