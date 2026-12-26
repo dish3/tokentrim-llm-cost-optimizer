@@ -1,0 +1,21 @@
+:root{--bg:#f4f7f6;--card:#fff;--ink:#14213d;--mute:#4a5873;--rule:#c5d1cd;--go:#0b6e4f;--on:#fff;--hi:#ffe14d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1729;--card:#18233b;--ink:#eef3f1;--mute:#aebbd0;--rule:#34425f;--go:#5ed3a8;--on:#0f1729;--hi:#6b5a00;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 16px 64px}
+h1,h2,h3,.brand{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0 0 12px}
+h1{font-size:clamp(2.2rem,7vw,4.2rem);max-width:14ch;margin-top:40px}
+.lead{color:var(--mute);max-width:52ch;margin:0 0 32px}
+.cols{display:grid;gap:24px}@media(min-width:860px){.cols{grid-template-columns:5fr 6fr;align-items:start}}
+.panel,fieldset{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:20px;margin:0 0 16px;min-width:0}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:4px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px;align-items:end}
+button{font:inherit;font-weight:700;padding:10px 16px;border-radius:4px;border:2px solid var(--go);background:var(--go);color:var(--on);cursor:pointer}
+button.ghost{background:transparent;color:var(--go)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}a{color:var(--go)}
+.total{border-top:6px solid var(--ink)}
+.big{font:800 clamp(2.6rem,9vw,4rem)/1 "Bricolage Grotesque",system-ui,sans-serif;background:linear-gradient(transparent 62%,var(--hi) 62%);display:inline-block}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--rule);padding:8px 0}
+.bar{height:12px;background:var(--go);border-radius:2px;margin:4px 0 12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule)}
